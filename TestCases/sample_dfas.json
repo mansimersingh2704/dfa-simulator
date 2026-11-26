@@ -99,6 +99,60 @@
         {"input": "10", "expected": false},
         {"input": "100", "expected": false}
       ]
+    },
+    {
+      "id": "alternate_01",
+      "name": "Alternating 0s and 1s",
+      "description": "Accepts strings where no two adjacent symbols are identical.",
+      "dfa": {
+        "states": ["q_start", "q_last0", "q_last1", "q_dead"],
+        "alphabet": ["0", "1"],
+        "start_state": "q_start",
+        "accepting_states": ["q_start", "q_last0", "q_last1"],
+        "transitions": {
+          "q_start": {"0": "q_last0", "1": "q_last1"},
+          "q_last0": {"0": "q_dead", "1": "q_last1"},
+          "q_last1": {"0": "q_last0", "1": "q_dead"},
+          "q_dead": {"0": "q_dead", "1": "q_dead"}
+        }
+      },
+      "test_cases": [
+        {"input": "", "expected": true},
+        {"input": "0", "expected": true},
+        {"input": "1", "expected": true},
+        {"input": "01", "expected": true},
+        {"input": "10", "expected": true},
+        {"input": "0101", "expected": true},
+        {"input": "00", "expected": false},
+        {"input": "11", "expected": false},
+        {"input": "0110", "expected": false}
+      ]
+    },
+    {
+      "id": "no_consecutive_11",
+      "name": "No consecutive '11's (Fibonacci Language)",
+      "description": "Accepts binary strings that never contain '11' as a substring.",
+      "dfa": {
+        "states": ["q0", "q1", "q_trap"],
+        "alphabet": ["0", "1"],
+        "start_state": "q0",
+        "accepting_states": ["q0", "q1"],
+        "transitions": {
+          "q0": {"0": "q0", "1": "q1"},
+          "q1": {"0": "q0", "1": "q_trap"},
+          "q_trap": {"0": "q_trap", "1": "q_trap"}
+        }
+      },
+      "test_cases": [
+        {"input": "", "expected": true},
+        {"input": "0", "expected": true},
+        {"input": "101", "expected": true},
+        {"input": "1010", "expected": true},
+        {"input": "1001", "expected": true},
+        {"input": "11", "expected": false},
+        {"input": "0110", "expected": false},
+        {"input": "10011", "expected": false}
+      ]
     }
   ]
 }

@@ -1252,3 +1252,261 @@ code, pre, .font-mono {
 }
 
 /* Hidden utility (reuse existing .hidden if present, otherwise): */
+
+/* ==========================================================================
+   AI VERIFICATION LOOP & FORMAL AUDIT PANEL STYLES
+   ========================================================================== */
+
+/* AI Audit Trigger Button in Card 1 */
+.btn-ai-audit {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff !important;
+  border: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-ai-audit:hover {
+  background: linear-gradient(135deg, #4338ca, #6d28d9);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(124, 58, 237, 0.35);
+}
+
+/* AI Audit Panel (Modal / Embedded Card) */
+.ai-audit-panel {
+  margin-top: 1.2rem;
+  border: 2px solid #818cf8;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 100%);
+  padding: 1.2rem 1.4rem;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.12);
+  animation: fadeIn 0.25s ease-out;
+}
+
+[data-theme="dark"] .ai-audit-panel {
+  background: linear-gradient(145deg, #18192d 0%, #201a40 100%);
+  border-color: #6366f1;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.ai-audit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.ai-audit-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.05rem;
+  color: var(--indigo-900);
+}
+
+[data-theme="dark"] .ai-audit-title {
+  color: #e0e7ff;
+}
+
+.shield-icon {
+  font-size: 1.25rem;
+}
+
+.ai-audit-badge {
+  background: #10b981;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.btn-close-sm {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 4px;
+}
+.btn-close-sm:hover {
+  color: var(--color-error);
+}
+
+.ai-audit-section {
+  margin-bottom: 0.85rem;
+}
+
+.audit-sec-label {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #6366f1;
+  margin-bottom: 0.35rem;
+}
+
+[data-theme="dark"] .audit-sec-label {
+  color: #a5b4fc;
+}
+
+.audit-code-pill {
+  display: inline-block;
+  background: #ede9fe;
+  color: #4338ca;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.92rem;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .audit-code-pill {
+  background: rgba(99, 102, 241, 0.2);
+  color: #c7d2fe;
+}
+
+.audit-text {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Metric Cards Row */
+.ai-audit-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  margin: 0.85rem 0;
+}
+
+.metric-card {
+  background: var(--bg-surface);
+  border: 1px solid #e0e7ff;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  text-align: center;
+}
+
+[data-theme="dark"] .metric-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+.m-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+
+.m-val {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--indigo-600);
+}
+
+[data-theme="dark"] .m-val {
+  color: #818cf8;
+}
+
+/* Audit Test Case Chips */
+.audit-tests-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.audit-test-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--bg-surface);
+  border: 1px solid #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.audit-test-pill:hover {
+  border-color: #6366f1;
+  background: #ede9fe;
+}
+
+[data-theme="dark"] .audit-test-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.pill-pass {
+  color: #10b981;
+  font-weight: 700;
+}
+
+.pill-fail {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+/* Viva questions list */
+.viva-questions-list {
+  margin: 0.3rem 0 0 1.2rem;
+  padding: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.viva-questions-list li {
+  margin-bottom: 0.3rem;
+}
+
+/* AI Verification Loop Banner in AI Creator */
+.ai-verification-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+[data-theme="dark"] .ai-verification-badge {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #a7f3d0;
+}
+
+.ai-verification-badge .v-icon {
+  font-size: 1.4rem;
+}
+
+.ai-verification-badge .v-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-verification-badge strong {
+  font-size: 0.88rem;
+}
+
+.ai-verification-badge span {
+  font-size: 0.78rem;
+  opacity: 0.9;
+}

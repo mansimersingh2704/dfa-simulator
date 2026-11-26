@@ -44,17 +44,18 @@ It allows students and instructors to:
   - Comprehensive execution trace table recording $(q_{\text{current}}, \sigma, q_{\text{next}})$ triples.
   - Clear, prominent `ACCEPTED` (green) or `REJECTED` (red) status badges with theoretical explanations.
   - Handles the empty string ($\varepsilon$), invalid alphabet symbols, and missing transitions without silent failure.
-- **AI-Powered Natural Language DFA Creator:**
+- **AI-Powered Natural Language DFA Creator with Automated Verification Loop:**
   - Natural language translation of formal language descriptions into valid DFAs via Groq's high-speed inference engine (`qwen/qwen3.8-27b`).
-  - Pre-load verification by the Python engine before displaying to ensure mathematical correctness.
+  - **Self-Correction Verification Loop:** The backend automatically generates positive and negative test cases, simulates them in the core Python engine, and triggers a self-correction feedback loop if discrepancies occur before rendering to the user.
+  - Interactive telemetry displays test pass counts and self-correction iterations.
   - One-click `Load into Simulator →` button to test and visually step through AI-synthesized machines.
-- **6 Demonstration Presets:**
-  - Strings ending with `'01'`
-  - Strings containing `'101'`
-  - Even number of `'0'`s (parity language)
-  - Strings ending with `'1'`
-  - Binary number divisible by 3 (modulo-3 arithmetic)
-  - Strings starting and ending with `'1'`
+- **AI Automata Auditor & Formal Verification Tool (`✦ AI Verify DFA`):**
+  - Instant structural analysis: checks completeness ($\text{total}$ vs $\text{partial}$ transition function), detects unreachable states via BFS, and flags dead/sink states.
+  - Generates mathematical language definitions $L(M)$, runs automated edge-case verification suites, and produces examiner viva questions with an audit score.
+- **12 Comprehensive Demonstration & Benchmark Presets:**
+  - *Classic Suffix & Substring:* Strings ending with `'01'`, Strings containing `'101'`, Strings ending with `'1'`, Strings starting and ending with `'1'`.
+  - *Modulo & Parity:* Even number of `'0'`s, Binary number divisible by 3 (modulo 3), Binary number divisible by 4 (modulo 4), Even 0s AND Even 1s (4-state parity product).
+  - *Advanced Patterns & Non-Binary:* Alternating 0s and 1s (no adjacent duplicates), No consecutive `'11'`s (Fibonacci language), Contains `'000'` as substring, Alphabet $\{a, b\}$: Starts with `'a'` and Ends with `'b'`.
 
 ---
 

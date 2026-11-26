@@ -66,12 +66,24 @@
           <strong>Demonstration Presets:</strong>
         </label>
         <select id="preset-select" class="form-select">
-          <option value="ends_with_01" selected>Strings ending with '01'</option>
-          <option value="contains_101">Strings containing '101'</option>
-          <option value="even_zeros">Even number of 0s</option>
-          <option value="ends_with_1">Strings ending with '1'</option>
-          <option value="divisible_by_3">Binary number divisible by 3</option>
-          <option value="starts_and_ends_1">Starts and ends with '1'</option>
+          <optgroup label="Core Demonstration Benchmarks">
+            <option value="ends_with_01" selected>Strings ending with '01'</option>
+            <option value="contains_101">Strings containing '101'</option>
+            <option value="even_zeros">Even number of 0s</option>
+            <option value="ends_with_1">Strings ending with '1' (Minimal 2-State)</option>
+            <option value="starts_and_ends_1">Starts and ends with '1'</option>
+          </optgroup>
+          <optgroup label="Modulo & Parity Automata">
+            <option value="divisible_by_3">Binary number divisible by 3 (Modulo 3)</option>
+            <option value="divisible_by_4_binary">Binary number divisible by 4 (Modulo 4)</option>
+            <option value="even_zeros_and_ones">Even 0s AND Even 1s (4-State Parity Product)</option>
+          </optgroup>
+          <optgroup label="Pattern Constraints & Non-Binary Alphabets">
+            <option value="alternate_01">Alternating 0s and 1s (No consecutive repeats)</option>
+            <option value="no_consecutive_11">No consecutive '11's (Fibonacci Language)</option>
+            <option value="contains_000">Contains '000' as substring</option>
+            <option value="alphabet_ab_starts_a_ends_b">Alphabet {a, b}: Starts with 'a' & Ends with 'b'</option>
+          </optgroup>
         </select>
         <button id="btn-load-preset" class="btn btn-secondary">Load Preset</button>
       </div>
@@ -159,6 +171,9 @@
                   <button type="button" id="btn-validate" class="btn btn-outline btn-sm">
                     Validate
                   </button>
+                  <button type="button" id="btn-ai-audit" class="btn btn-ai-audit btn-sm" title="Run formal verification & theoretical audit using AI verification loop">
+                    ✦ AI Verify DFA
+                  </button>
                 </div>
               </div>
 
@@ -167,6 +182,50 @@
                   <thead></thead>
                   <tbody></tbody>
                 </table>
+              </div>
+
+              <!-- AI DFA Audit & Verification Modal/Panel -->
+              <div id="ai-audit-panel" class="ai-audit-panel hidden">
+                <div class="ai-audit-header">
+                  <div class="ai-audit-title">
+                    <span class="shield-icon">🛡️</span>
+                    <strong>Formal Verification &amp; Automata Audit Report</strong>
+                  </div>
+                  <div class="ai-audit-badge" id="ai-audit-score-badge">Score: 98/100</div>
+                  <button type="button" id="btn-close-audit" class="btn-close-sm" title="Close audit panel">&times;</button>
+                </div>
+                <div class="ai-audit-body">
+                  <div class="ai-audit-section">
+                    <span class="audit-sec-label">Recognized Language $L(M)$:</span>
+                    <code id="audit-recognized-lang" class="audit-code-pill">Analyzing...</code>
+                  </div>
+                  <div class="ai-audit-section">
+                    <span class="audit-sec-label">Theoretical Intuition:</span>
+                    <p id="audit-explanation" class="audit-text"></p>
+                  </div>
+                  <div class="ai-audit-metrics-row">
+                    <div class="metric-card" id="metric-completeness">
+                      <span class="m-label">Completeness</span>
+                      <strong class="m-val" id="metric-completeness-val">Total</strong>
+                    </div>
+                    <div class="metric-card" id="metric-reachability">
+                      <span class="m-label">Reachability</span>
+                      <strong class="m-val" id="metric-reachability-val">All Reachable</strong>
+                    </div>
+                    <div class="metric-card" id="metric-traps">
+                      <span class="m-label">Sink / Trap States</span>
+                      <strong class="m-val" id="metric-traps-val">None</strong>
+                    </div>
+                  </div>
+                  <div class="ai-audit-section">
+                    <span class="audit-sec-label">Automated Edge-Case Verification Suite:</span>
+                    <div id="audit-tests-container" class="audit-tests-list"></div>
+                  </div>
+                  <div class="ai-audit-section" id="audit-viva-section">
+                    <span class="audit-sec-label">Examiner Viva Insights:</span>
+                    <ul id="audit-viva-questions" class="viva-questions-list"></ul>
+                  </div>
+                </div>
               </div>
             </div>
           </form>
@@ -385,6 +444,15 @@
             <strong>Explanation:</strong>
             <p id="ai-explanation-text"></p>
           </div>
+          <!-- AI Verification Loop Telemetry Banner -->
+          <div id="ai-verification-loop-banner" class="ai-verification-badge hidden">
+            <span class="v-icon">🛡️</span>
+            <div class="v-meta">
+              <strong id="ai-v-title">Automated Verification Loop Passed</strong>
+              <span id="ai-v-subtitle">4/4 pre-flight test cases verified in Python engine</span>
+            </div>
+          </div>
+
           <div class="ai-dfa-preview">
             <div class="ai-preview-col">
               <strong>States Q:</strong> <span id="ai-preview-states"></span><br>
@@ -393,7 +461,7 @@
               <strong>Accepting F:</strong> <span id="ai-preview-accepting"></span>
             </div>
             <div class="ai-preview-samples">
-              <strong>Sample inputs:</strong>
+              <strong>Verified Test Strings (click to test):</strong>
               <div id="ai-sample-chips" class="sample-chips"></div>
             </div>
           </div>

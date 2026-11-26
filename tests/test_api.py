@@ -37,7 +37,9 @@ def test_api_presets(client):
     assert "contains_101" in json_data["presets"]
     assert "even_zeros" in json_data["presets"]
     assert "divisible_by_3" in json_data["presets"]
-    assert len(json_data["presets"]) == 6
+    assert "alternate_01" in json_data["presets"]
+    assert "no_consecutive_11" in json_data["presets"]
+    assert len(json_data["presets"]) == 12
 
 
 def test_api_validate_valid(client):
