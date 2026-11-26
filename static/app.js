@@ -1615,152 +1615,120 @@
       });
     });
 
-    // ── AI Automata Verification & Audit Feature ──────────────────────────
-    const btnAudit = document.getElementById('btn-ai-audit');
-    const auditPanel = document.getElementById('ai-audit-panel');
-    const btnCloseAudit = document.getElementById('btn-close-audit');
+    // ── Import / Export JSON Feature ─────────────────────────────────────────
+    const btnExportJson = document.getElementById('btn-export-json');
+    const btnImportJson = document.getElementById('btn-import-json');
+    const importFileInput = document.getElementById('import-json-file');
 
-    if (btnCloseAudit && auditPanel) {
-      btnCloseAudit.addEventListener('click', () => {
-        auditPanel.classList.add('hidden');
+    function getCurrentDfaObject() {
+      const parseCsv = id => {
+        const el = document.getElementById(id);
+        return el ? el.value.split(',').map(s => s.trim()).filter(Boolean) : [];
+      };
+      const states = parseCsv('input-states');
+      const alphabet = parseCsv('input-alphabet');
+      const startState = (document.getElementById('input-start-state')?.value || '').trim();
+      const acceptingStates = parseCsv('input-accepting-states');
+
+      const transitions = {};
+      states.forEach(q => { transitions[q] = {}; });
+      document.querySelectorAll('input.trans-cell-input').forEach(inp => {
+        const fromQ = inp.dataset.from;
+        const sym   = inp.dataset.sym;
+        const toQ   = inp.value.trim();
+        if (fromQ && sym && toQ) {
+          if (!transitions[fromQ]) transitions[fromQ] = {};
+          transitions[fromQ][sym] = toQ;
+        }
+      });
+
+      return {
+        states: states.length ? states : ['q0'],
+        alphabet: alphabet.length ? alphabet : ['0', '1'],
+        start_state: startState || 'q0',
+        accepting_states: acceptingStates,
+        transitions: transitions
+      };
+    }
+
+    if (btnExportJson) {
+      btnExportJson.addEventListener('click', () => {
+        const dfaObj = getCurrentDfaObject();
+        const jsonStr = JSON.stringify(dfaObj, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = (dfaObj.start_state || 'machine').replace(/[^a-zA-Z0-9_-]/g, '_');
+        a.download = `dfa_${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       });
     }
 
-    if (btnAudit) {
-      btnAudit.addEventListener('click', async () => {
-        const origText = btnAudit.innerHTML;
-        btnAudit.innerHTML = '✦ Verifying...';
-        btnAudit.disabled = true;
+    if (btnImportJson && importFileInput) {
+      btnImportJson.addEventListener('click', () => {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
 
-        // Collect current DFA definition from inputs
-        const parseCsv = id => {
-          const el = document.getElementById(id);
-          return el ? el.value.split(',').map(s => s.strip ? s.strip() : s.trim()).filter(Boolean) : [];
-        };
-        const states = parseCsv('input-states');
-        const alphabet = parseCsv('input-alphabet');
-        const startState = (document.getElementById('input-start-state')?.value || '').trim();
-        const acceptingStates = parseCsv('input-accepting-states');
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
 
-        // Extract transitions from table cells
-        const transitions = {};
-        states.forEach(q => { transitions[q] = {}; });
-        document.querySelectorAll('input.trans-cell-input').forEach(inp => {
-          const fromQ = inp.dataset.from;
-          const sym   = inp.dataset.sym;
-          const toQ   = inp.value.trim();
-          if (fromQ && sym && toQ) {
-            if (!transitions[fromQ]) transitions[fromQ] = {};
-            transitions[fromQ][sym] = toQ;
-          }
-        });
-
-        const currentDfa = {
-          states: states.length ? states : ['q0'],
-          alphabet: alphabet.length ? alphabet : ['0', '1'],
-          start_state: startState || 'q0',
-          accepting_states: acceptingStates,
-          transitions: transitions
-        };
-
-        try {
-          const resp = await fetch('/api/ai-verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ dfa: currentDfa })
-          });
-          const json = await resp.json();
-
-          if (!json.success) {
-            alert('Verification Error: ' + (json.error || 'Failed to audit automaton.'));
-            return;
-          }
-
-          if (auditPanel) {
-            auditPanel.classList.remove('hidden');
-
-            const scoreBadge = document.getElementById('ai-audit-score-badge');
-            if (scoreBadge) {
-              const sc = json.audit.correctness_score || 95;
-              scoreBadge.textContent = `Score: ${sc}/100`;
-              scoreBadge.style.background = sc >= 90 ? '#10b981' : (sc >= 75 ? '#f59e0b' : '#ef4444');
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const data = JSON.parse(evt.target.result);
+            if (!data.states || !data.alphabet || !data.start_state) {
+              alert('Invalid DFA JSON: File must contain states, alphabet, and start_state.');
+              return;
             }
 
-            const langEl = document.getElementById('audit-recognized-lang');
-            if (langEl) langEl.textContent = json.audit.recognized_language || 'Formal Regular Language';
+            const setVal = (id, v) => {
+              const el = document.getElementById(id);
+              if (el) el.value = v;
+            };
 
-            const expEl = document.getElementById('audit-explanation');
-            if (expEl) expEl.textContent = json.audit.pedagogical_explanation || '';
+            setVal('input-states', Array.isArray(data.states) ? data.states.join(', ') : data.states);
+            setVal('input-alphabet', Array.isArray(data.alphabet) ? data.alphabet.join(', ') : data.alphabet);
+            setVal('input-start-state', data.start_state);
+            setVal('input-accepting-states', Array.isArray(data.accepting_states) ? data.accepting_states.join(', ') : (data.accepting_states || ''));
 
-            // Metric cards
-            const mComp = document.getElementById('metric-completeness-val');
-            if (mComp) {
-              mComp.textContent = json.structural_summary.is_total
-                ? 'Total (Complete)'
-                : `Partial (${json.structural_summary.missing_count} missing)`;
-              mComp.style.color = json.structural_summary.is_total ? '#10b981' : '#f59e0b';
-            }
+            const applyBtn = document.getElementById('btn-sync-definition');
+            if (applyBtn) applyBtn.click();
 
-            const mReach = document.getElementById('metric-reachability-val');
-            if (mReach) {
-              const unreach = json.structural_summary.unreachable_states || [];
-              mReach.textContent = unreach.length === 0 ? 'All Reachable' : `${unreach.length} Unreachable`;
-              mReach.style.color = unreach.length === 0 ? '#10b981' : '#ef4444';
-            }
-
-            const mTraps = document.getElementById('metric-traps-val');
-            if (mTraps) {
-              const dead = json.structural_summary.dead_states || [];
-              mTraps.textContent = dead.length === 0 ? 'No Dead Ends' : `${dead.length} Sink State(s)`;
-            }
-
-            // Render verified test suite chips
-            const testsBox = document.getElementById('audit-tests-container');
-            if (testsBox) {
-              testsBox.innerHTML = '';
-              (json.audit.verified_tests || []).forEach(t => {
-                const pill = document.createElement('div');
-                pill.className = 'audit-test-pill';
-                const mark = t.passed ? '✓' : '✗';
-                const markClass = t.passed ? 'pill-pass' : 'pill-fail';
-                const label = t.input === '' ? 'ε (empty)' : `"${t.input}"`;
-                const expLabel = t.expected ? 'Accept' : 'Reject';
-                pill.innerHTML = `<span class="${markClass}">${mark}</span> <strong>${label}</strong> <span>(${expLabel})</span>`;
-                pill.title = `Click to simulate '${t.input}' on the string simulator`;
-                pill.addEventListener('click', () => {
-                  const simInput = document.getElementById('sim-input-string');
-                  if (simInput) {
-                    simInput.value = t.input;
-                    simInput.dispatchEvent(new Event('input'));
-                    const runBtn = document.getElementById('btn-sim-run');
-                    if (runBtn) runBtn.click();
+            setTimeout(() => {
+              if (data.transitions && typeof data.transitions === 'object') {
+                Object.entries(data.transitions).forEach(([fromQ, symMap]) => {
+                  if (typeof symMap === 'object') {
+                    Object.entries(symMap).forEach(([sym, toQ]) => {
+                      const cell = document.querySelector(`input[data-from="${fromQ}"][data-sym="${sym}"]`);
+                      if (cell) {
+                        cell.value = toQ;
+                        cell.dispatchEvent(new Event('change'));
+                      }
+                    });
                   }
-                  const simCard = document.getElementById('card-simulate');
-                  if (simCard) simCard.scrollIntoView({ behavior: 'smooth' });
                 });
-                testsBox.appendChild(pill);
-              });
-            }
+              }
+              if (applyBtn) applyBtn.click();
 
-            // Viva questions
-            const vivaList = document.getElementById('audit-viva-questions');
-            if (vivaList) {
-              vivaList.innerHTML = '';
-              (json.audit.viva_questions || []).forEach(q => {
-                const li = document.createElement('li');
-                li.textContent = q;
-                vivaList.appendChild(li);
-              });
-            }
+              const bannerName = document.getElementById('preset-name');
+              const bannerDesc = document.getElementById('preset-desc');
+              if (bannerName) bannerName.textContent = 'Imported Custom DFA (' + file.name + ')';
+              if (bannerDesc) bannerDesc.textContent = `Custom DFA imported with ${data.states.length} states over alphabet {${Array.isArray(data.alphabet) ? data.alphabet.join(', ') : data.alphabet}}.`;
 
-            auditPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              const card = document.getElementById('card-define');
+              if (card) card.scrollIntoView({ behavior: 'smooth' });
+            }, 80);
+          } catch (err) {
+            alert('Error importing JSON: ' + err.message);
           }
-        } catch (err) {
-          alert('Network / verification failure: ' + err.message);
-        } finally {
-          btnAudit.innerHTML = origText;
-          btnAudit.disabled = false;
-        }
+        };
+        reader.readAsText(file);
       });
     }
   }

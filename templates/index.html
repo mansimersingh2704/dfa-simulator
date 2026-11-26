@@ -89,6 +89,9 @@
       </div>
 
       <div class="toolbar-group">
+        <input type="file" id="import-json-file" accept=".json,application/json" style="display: none;" />
+        <button type="button" id="btn-import-json" class="btn btn-outline" title="Import DFA from a JSON file">📥 Import JSON</button>
+        <button type="button" id="btn-export-json" class="btn btn-outline" title="Export current DFA definition as JSON">📤 Export JSON</button>
         <button id="btn-clear-all" class="btn btn-outline btn-danger-outline">Clear DFA</button>
       </div>
     </div>
@@ -171,9 +174,6 @@
                   <button type="button" id="btn-validate" class="btn btn-outline btn-sm">
                     Validate
                   </button>
-                  <button type="button" id="btn-ai-audit" class="btn btn-ai-audit btn-sm" title="Run formal verification & theoretical audit using AI verification loop">
-                    ✦ AI Verify DFA
-                  </button>
                 </div>
               </div>
 
@@ -182,50 +182,6 @@
                   <thead></thead>
                   <tbody></tbody>
                 </table>
-              </div>
-
-              <!-- AI DFA Audit & Verification Modal/Panel -->
-              <div id="ai-audit-panel" class="ai-audit-panel hidden">
-                <div class="ai-audit-header">
-                  <div class="ai-audit-title">
-                    <span class="shield-icon">🛡️</span>
-                    <strong>Formal Verification &amp; Automata Audit Report</strong>
-                  </div>
-                  <div class="ai-audit-badge" id="ai-audit-score-badge">Score: 98/100</div>
-                  <button type="button" id="btn-close-audit" class="btn-close-sm" title="Close audit panel">&times;</button>
-                </div>
-                <div class="ai-audit-body">
-                  <div class="ai-audit-section">
-                    <span class="audit-sec-label">Recognized Language $L(M)$:</span>
-                    <code id="audit-recognized-lang" class="audit-code-pill">Analyzing...</code>
-                  </div>
-                  <div class="ai-audit-section">
-                    <span class="audit-sec-label">Theoretical Intuition:</span>
-                    <p id="audit-explanation" class="audit-text"></p>
-                  </div>
-                  <div class="ai-audit-metrics-row">
-                    <div class="metric-card" id="metric-completeness">
-                      <span class="m-label">Completeness</span>
-                      <strong class="m-val" id="metric-completeness-val">Total</strong>
-                    </div>
-                    <div class="metric-card" id="metric-reachability">
-                      <span class="m-label">Reachability</span>
-                      <strong class="m-val" id="metric-reachability-val">All Reachable</strong>
-                    </div>
-                    <div class="metric-card" id="metric-traps">
-                      <span class="m-label">Sink / Trap States</span>
-                      <strong class="m-val" id="metric-traps-val">None</strong>
-                    </div>
-                  </div>
-                  <div class="ai-audit-section">
-                    <span class="audit-sec-label">Automated Edge-Case Verification Suite:</span>
-                    <div id="audit-tests-container" class="audit-tests-list"></div>
-                  </div>
-                  <div class="ai-audit-section" id="audit-viva-section">
-                    <span class="audit-sec-label">Examiner Viva Insights:</span>
-                    <ul id="audit-viva-questions" class="viva-questions-list"></ul>
-                  </div>
-                </div>
               </div>
             </div>
           </form>
