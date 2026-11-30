@@ -18,6 +18,7 @@ Author: CSET302 Automata Theory & Computability Project Team
 from __future__ import annotations
 
 import json
+from collections import deque
 from dataclasses import asdict, dataclass
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -177,6 +178,34 @@ class DFA:
                         f"Transition destination state '{q_to}' on symbol '{sym}' from state '{q_from}' is not in Q."
                     )
 
+    def accepts(self, input_string: str) -> Tuple[bool, Optional[str], str]:
+        """Fast simulation that checks string acceptance without building trace dicts.
+
+        Returns:
+            (accepted, final_state, status) where:
+            - accepted: bool (True if string is accepted)
+            - final_state: Optional[str] (final state reached, or None if invalid symbol)
+            - status: "ACCEPTED", "REJECTED_NON_FINAL", "REJECTED_INVALID_SYMBOL",
+                      or "REJECTED_MISSING_TRANSITION"
+        """
+        current_state = self.start_state
+        if input_string == "":
+            is_accepted = current_state in self.accepting_states
+            status = "ACCEPTED" if is_accepted else "REJECTED_NON_FINAL"
+            return (is_accepted, current_state, status)
+
+        for idx, symbol in enumerate(input_string):
+            if symbol not in self.alphabet:
+                return (False, None, "REJECTED_INVALID_SYMBOL")
+            state_trans = self.transitions.get(current_state, {})
+            if symbol not in state_trans:
+                return (False, current_state, "REJECTED_MISSING_TRANSITION")
+            current_state = state_trans[symbol]
+
+        is_accepted = current_state in self.accepting_states
+        status = "ACCEPTED" if is_accepted else "REJECTED_NON_FINAL"
+        return (is_accepted, current_state, status)
+
     def simulate(self, input_string: str) -> SimulationResult:
         """Simulates an input string step-by-step through the formal DFA.
 
@@ -195,12 +224,7 @@ class DFA:
             SimulationResult: Detailed execution result containing acceptance boolean,
                               complete trace triples (state, symbol, next_state), path,
                               final state, verdict status, and human-readable explanation.
-
-        Raises:
-            DFAValidationError: If the DFA definition is formally invalid before simulation.
         """
-        self.validate()
-
         current_state = self.start_state
         path: List[str] = [current_state]
         trace: List[Dict[str, Any]] = []
@@ -333,6 +357,55 @@ class DFA:
                 target = self.transitions[q][sym]
                 edge_list.append({"from": q, "symbol": sym, "to": target})
         return edge_list
+
+    def reachable_states(self) -> Set[str]:
+        """Computes the set of states reachable from start_state using BFS."""
+        if not self.start_state or self.start_state not in self.states:
+            return set()
+        visited: Set[str] = {self.start_state}
+        queue = deque([self.start_state])
+        while queue:
+            curr = queue.popleft()
+            for target in self.transitions.get(curr, {}).values():
+                if target in self.states and target not in visited:
+                    visited.add(target)
+                    queue.append(target)
+        return visited
+
+    def dead_states(self) -> Set[str]:
+        """Computes dead states (states from which no accepting state can ever be reached).
+        Uses a single reverse-graph BFS starting from accepting states in linear time."""
+        reverse_adj: Dict[str, Set[str]] = {q: set() for q in self.states}
+        for q, sym_map in self.transitions.items():
+            if q in self.states:
+                for target in sym_map.values():
+                    if target in reverse_adj:
+                        reverse_adj[target].add(q)
+
+        queue = deque([f for f in self.accepting_states if f in self.states])
+        can_reach_final: Set[str] = set(queue)
+        while queue:
+            curr = queue.popleft()
+            for pred in reverse_adj.get(curr, ()):
+                if pred not in can_reach_final:
+                    can_reach_final.add(pred)
+                    queue.append(pred)
+
+        return self.states - can_reach_final
+
+    def missing_transitions(self) -> List[Tuple[str, str]]:
+        """Identifies missing transitions for partial DFAs."""
+        missing: List[Tuple[str, str]] = []
+        for q in sorted(self.states):
+            q_trans = self.transitions.get(q, {})
+            for sym in sorted(self.alphabet):
+                if sym not in q_trans:
+                    missing.append((q, sym))
+        return missing
+
+    def is_complete(self) -> bool:
+        """Returns True if the transition function is total (no missing transitions)."""
+        return len(self.missing_transitions()) == 0
 
     def to_json(self, indent: int = 2) -> str:
         """Converts DFA to a formatted JSON string."""

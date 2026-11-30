@@ -1,0 +1,12 @@
+.git
+.github
+tests
+.pytest_cache
+TestCases
+Report
+Screenshots
+Dockerfile
+.dockerignore
+.env
+*.pptx
+*.pdf

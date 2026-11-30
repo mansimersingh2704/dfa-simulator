@@ -92,6 +92,10 @@
         <input type="file" id="import-json-file" accept=".json,application/json" style="display: none;" />
         <button type="button" id="btn-import-json" class="btn btn-outline" title="Import DFA from a JSON file">📥 Import JSON</button>
         <button type="button" id="btn-export-json" class="btn btn-outline" title="Export current DFA definition as JSON">📤 Export JSON</button>
+        <button type="button" id="btn-export-dot" class="btn btn-outline" title="Export Graphviz DOT syntax">📊 Export DOT</button>
+        <button type="button" id="btn-minimize" class="btn btn-secondary" title="Hopcroft's DFA Minimization">⚡ Minimize</button>
+        <button type="button" id="btn-complete" class="btn btn-outline" title="Complete missing transitions with sink state">🔄 Complete</button>
+        <button type="button" id="btn-check-equivalence" class="btn btn-outline" title="Check equivalence with another automaton">⚖️ Equivalence</button>
         <button id="btn-clear-all" class="btn btn-outline btn-danger-outline">Clear DFA</button>
       </div>
     </div>
@@ -198,6 +202,10 @@
             <h3>Visual Graph Editor</h3>
           </div>
           <div class="canvas-tools">
+            <button id="btn-zoom-in" class="btn btn-outline btn-xs" title="Zoom in">🔍 +</button>
+            <span id="zoom-percentage" class="zoom-level-badge" title="Current zoom level">100%</span>
+            <button id="btn-zoom-out" class="btn btn-outline btn-xs" title="Zoom out">🔍 -</button>
+            <button id="btn-zoom-reset" class="btn btn-outline btn-xs" title="Reset Zoom & Pan">Reset</button>
             <button id="btn-auto-layout" class="btn btn-outline btn-xs" title="Auto arrange states">
               Auto Layout
             </button>
@@ -289,6 +297,9 @@
               <label for="sim-speed">Speed:</label>
               <input type="range" id="sim-speed" min="200" max="1500" value="650" step="50" title="Adjust playback speed" />
             </div>
+            <span class="shortcuts-hint" title="Keyboard Shortcuts">
+              ⌨ <kbd>Enter</kbd> Run &bull; <kbd>Space</kbd> Auto/Pause &bull; <kbd>&larr;</kbd><kbd>&rarr;</kbd> Step &bull; <kbd>R</kbd> Reset
+            </span>
           </div>
 
           <!-- Input Tape Display -->
@@ -444,7 +455,10 @@
     </div>
   </footer>
 
-  <!-- Application Logic -->
-  <script src="/static/app.js"></script>
+  <!-- Toast Notifications Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Application Logic (ES Modules) -->
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ from app import PRESETS
 def run_js_simulation(dfa_dict: dict, input_string: str) -> dict:
     """Invokes JSAutomataEngine.simulate in Node.js and returns JSON result."""
     node_script = f"""
-    const {{ JSAutomataEngine }} = require('./static/app.js');
+    const {{ JSAutomataEngine }} = require('./static/engine.js');
     const dfa = {json.dumps(dfa_dict)};
     const res = JSAutomataEngine.simulate(dfa, {json.dumps(input_string)});
     console.log(JSON.stringify(res));
